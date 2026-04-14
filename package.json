@@ -6,6 +6,6 @@
     "tailwindcss": "^4.2.2"
   },
   "scripts": {
-    "build:css": "npx @tailwindcss/cli -i app.css -o static/css/style.css"
+    "build:css": "npx @tailwindcss/cli -i app.css -o static/css/style.css -w"
   }
 }
