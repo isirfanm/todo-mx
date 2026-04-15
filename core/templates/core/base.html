@@ -1,45 +1,36 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
-
-<head>
-    <meta charset="utf-8" />
-    <title>Tasks Manager</title>
-    <meta name="description" content="" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link href="{% static 'css/style.css' %}" rel="stylesheet" type="text/css" />
-    <script src="{% static 'js/htmx.min.js' %}"></script>
-    <script defer src="{% static 'js/alpinejs.min.js' %}"></script>
-    {% block header %}
-    {% endblock %}
-</head>
-
-<body class="h-full bg-transparent" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-    <!-- <div class="dropdown mb-72">
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Tasks Manager</title>
+        <meta name="description" content="" />
+        <meta name="keywords" content="" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link href="{% static 'css/style.css' %}" rel="stylesheet" type="text/css" />
+        <script src="{% static 'js/htmx.min.js' %}"></script>
+        <script defer src="{% static 'js/alpinejs.min.js' %}"></script>
+        {% block header %}{% endblock header %}
+    </head>
+    <body class="h-full bg-transparent"
+          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+        <!-- <div class="dropdown mb-72">
         <div tabindex="0" role="button" class="btn m-1">
             Theme
-            <svg width="12px" height="12px" class="inline-block h-2 w-2 fill-current opacity-60"
-                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048">
+            <svg width="12px" height="12px" class="inline-block h-2 w-2 fill-current opacity-60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048">
                 <path d="M1799 349l242 241-1017 1017L7 590l242-241 775 775 775-775z"></path>
             </svg>
         </div>
         <ul tabindex="-1" class="dropdown-content bg-base-300 rounded-box z-1 w-52 p-2 shadow-2xl">
             <li>
-                <input type="radio" name="theme-dropdown"
-                    class="theme-controller w-full btn btn-sm btn-block btn-ghost justify-start" aria-label="Default"
-                    value="default" />
+                <input type="radio" name="theme-dropdown" class="theme-controller w-full btn btn-sm btn-block btn-ghost justify-start" aria-label="Default" value="default" />
             </li>
             <li>
-                <input type="radio" name="theme-dropdown"
-                    class="theme-controller w-full btn btn-sm btn-block btn-ghost justify-start" aria-label="dark"
-                    value="dark" />
+                <input type="radio" name="theme-dropdown" class="theme-controller w-full btn btn-sm btn-block btn-ghost justify-start" aria-label="dark" value="dark" />
             </li>
         </ul>
     </div> -->
-    {% block content %}
-    {% endblock %}
-</body>
-
+        {% block content %}{% endblock content %}
+    </body>
 </html>
-{% block js %}
-{% endblock %}
+{% block js %}{% endblock js %}
