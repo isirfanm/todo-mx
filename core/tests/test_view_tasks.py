@@ -4,6 +4,8 @@ from django.urls import reverse
 import pytest
 from pytest_django.asserts import assertTemplateUsed
 
+from core.views import PAGE_SIZE
+
 
 @pytest.mark.django_db
 def test_get_tasks_returns_template_and_todo_items_of_user(client, make_user, make_todo):
@@ -72,3 +74,29 @@ def test_delete_task(client, make_todo, make_user):
     assert response.status_code == HTTPStatus.NO_CONTENT
     assert response["HX-Trigger"] == "todo-deleted"
     assert not user.todos.filter(title="New Todo").exists()
+
+
+@pytest.mark.django_db
+def test_tasks_pagination(client, make_todo, make_user):
+    user = make_user()
+    client.force_login(user)
+
+    # create 2 pages of data
+    for i in range(PAGE_SIZE + 3):
+        make_todo(title=f'Todo #{i}', user=user)
+
+    response = client.get(reverse('tasks'))
+
+    context = response.context
+    assert context['next_page_number'] == 2
+    assert len(context['todos']) == PAGE_SIZE
+
+    # add header to ensure this is processed as an HTMX request
+    response = client.get(reverse('tasks') + '?page=2', HTTP_HX_REQUEST='true')
+
+    content = response.content.decode().strip()
+    assert content.startswith('<li')
+    assert content.endswith('</li>')
+
+    assert ">Todo #22<" not in content
+    assert ">Todo #1<" in content

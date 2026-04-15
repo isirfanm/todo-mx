@@ -4,8 +4,12 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
+from django.core.paginator import Paginator
 
 from core.models import Todo, UserProfile
+
+
+PAGE_SIZE = 20
 
 
 def index(request):
@@ -13,7 +17,7 @@ def index(request):
 
 
 def get_user_todos(user: UserProfile) -> list[Todo]:
-    return user.todos.all().order_by('created_at')
+    return user.todos.all().order_by('-created_at')
 
 
 @login_required
@@ -22,11 +26,23 @@ def tasks(request):
     if request.method == 'POST':
         return _create_todo(request)
 
+    page_number = int(request.GET.get('page', 1))
+
+    all_todos = get_user_todos(request.user)
+    paginator = Paginator(all_todos, PAGE_SIZE)
+    curr_page = paginator.get_page(page_number)
+
     context = {
-        'todos': get_user_todos(request.user),
+        'todos': curr_page.object_list,
         'fullname': request.user.get_full_name() or request.user.username,
+        'next_page_number': page_number + 1 if curr_page.has_next() else None,
     }
-    return render(request, 'core/tasks.html', context)
+
+    template_name = 'core/tasks.html'
+    if 'HX-Request' in request.headers:
+        template_name += '#todo-items-partial'
+
+    return render(request, template_name, context)
 
 
 @login_required
@@ -36,7 +52,7 @@ def toggle_todo(request, task_id):
     todo.is_completed = not todo.is_completed
     todo.save()
 
-    return render(request, "core/tasks.html#todo-item-partial", {"todo": todo})
+    return render(request, "core/tasks.html#todo-items-partial", {"todos": [todo]})
 
 
 def _create_todo(request):
@@ -45,7 +61,7 @@ def _create_todo(request):
         raise ValueError("Title is required")
 
     todo = Todo.objects.create(title=title, user=request.user)
-    return render(request, 'core/tasks.html#todo-item-partial', {"todo": todo}, status=HTTPStatus.CREATED)
+    return render(request, 'core/tasks.html#todo-items-partial', {"todos": [todo]}, status=HTTPStatus.CREATED)
 
 
 @login_required

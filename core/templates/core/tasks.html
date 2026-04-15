@@ -4,7 +4,7 @@
         <h1 class="text-2xl font-bold m-4">{{ fullname }}'s Tasks</h1>
         <div class="mb-4">
             <form hx-post="{% url 'tasks' %}"
-                  hx-swap="beforeend"
+                  hx-swap="afterbegin"
                   hx-target="#todo-items"
                   hx-on::after-request="this.reset()"
                   hx-disabled-elt="#submit"
@@ -21,8 +21,8 @@
         </div>
         <div class="w-full max-w-2xl">
             <ul id="todo-items" class="list bg-base-100 rounded-box shadow-md">
+                {% partialdef todo-items-partial inline %}
                 {% for todo in todos %}
-                    {% partialdef todo-item-partial inline %}
                     <li class="list-row">
                         <input type="checkbox"
                                hx-put="{% url 'toggle_todo' todo.id %}"
@@ -37,8 +37,15 @@
                                 hx-on:todo-deleted="this.closest('li').remove()"
                                 hx-confirm="Delete this item?">x</button>
                     </li>
-                {% endpartialdef %}
-            {% endfor %}
+                {% endfor %}
+                {% if next_page_number %}
+                    <p id="loading"
+                       hx-get="{% url 'tasks' %}?page={{ next_page_number }}"
+                       hx-trigger="revealed"
+                       hx-swap="outerHTML"
+                       class="mx-auto my-4 loading loading-dots"></p>
+                {% endif %}
+            {% endpartialdef todo-items-partial %}
         </ul>
     </div>
 </div>
