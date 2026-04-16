@@ -65,11 +65,52 @@ def _create_todo(request):
 
 
 @login_required
-@require_http_methods(["DELETE"])
+@require_http_methods(["DELETE", 'POST', 'GET'])
 def task_details(request, task_id):
     todo = request.user.todos.get(id=task_id)
-    todo.delete()
 
-    response = HttpResponse(status=HTTPStatus.NO_CONTENT)
-    response['HX-Trigger'] = 'todo-deleted'
-    return response
+    if request.method == 'DELETE':
+        todo.delete()
+        response = HttpResponse(status=HTTPStatus.NO_CONTENT)
+        response['HX-Trigger'] = 'todo-deleted'
+        return response
+
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        if not title:
+            raise ValueError("Title is required")
+        todo.title = title
+        todo.is_completed = bool(request.POST.get('is_completed'))
+        todo.save()
+
+    return render(request, "core/tasks.html#todo-items-partial", {"todos": [todo]})
+
+
+@login_required
+@require_http_methods(["GET"])
+def edit_task(request, task_id):
+    todo = request.user.todos.get(id=task_id)
+    return render(
+        request,
+        "core/tasks.html#todo-item-edit",
+        {"todo": todo},
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def search(request):
+    query = request.POST.get("query")
+
+    if not query:
+        return redirect("tasks")
+
+    results = request.user.todos.filter(
+        title__icontains=query).order_by("-created_at")
+
+    return render(
+        request,
+        "core/tasks.html#todo-items-partial",
+        {"todos": results},
+        status=HTTPStatus.OK,
+    )
